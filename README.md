@@ -21,6 +21,9 @@ No hay dependencias externas de Python. Usa PowerShell incluido en Windows. El s
 ## Límites y privacidad
 Compatible con redes IPv4 accesibles desde Windows, por Wi-Fi o Ethernet. Redes IPv6-only, VPN, VLAN y adaptadores virtuales pueden requerir ajustes. No existe integración QoS universal: los perfiles no cambian el tráfico, no bloquean dispositivos y no modifican contraseñas. Para QoS efectivo se requiere una integración autorizada con un router compatible. La aplicación no recopila telemetría ni transmite las IP/MAC locales a servidores externos; las pruebas de latencia envían ICMP a 1.1.1.1. El historial permanece en memoria y se pierde al reiniciar. Usa el panel exclusivamente en redes que estés autorizado a administrar.
 
+## Integración QoS experimental
+Para MikroTik RouterOS 7 existe un controlador opcional por terminal, con HTTPS, lectura de reglas y reversión. No se integra aún con el botón Turbo ni se ha probado en hardware. Consulta [QOS.md](QOS.md).
+
 ## Pruebas
 ```powershell
 python -m unittest -v
