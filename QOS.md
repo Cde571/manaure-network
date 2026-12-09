@@ -1,6 +1,6 @@
 # QoS opcional: MikroTik RouterOS 7
 
-Integración experimental por HTTPS REST, separada del dashboard. No probada en hardware real. Requiere permiso de administración, servicio www-ssl, certificado HTTPS confiable y permisos de lectura/escritura de colas. No funciona con el LATIC HG102DWT salvo que se desarrolle un controlador oficial específico.
+Integración experimental por HTTPS REST, disponible por terminal y desde el dashboard. No probada en hardware real. Requiere permiso de administración, servicio www-ssl, certificado HTTPS confiable y permisos de lectura/escritura de colas. No funciona con el LATIC HG102DWT salvo que se desarrolle un controlador oficial específico.
 
 ## Uso
 

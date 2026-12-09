@@ -1,5 +1,8 @@
 """Local Windows network monitor. No credentials, scans or router writes."""
 import argparse
+import ssl
+import urllib.error
+from qos_api import execute
 import ipaddress
 import json
 import os
@@ -124,6 +127,45 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", kind)
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self):
+        origin = self.headers.get("Origin")
+        host = self.headers.get("Host")
+        allowed = (f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}")
+        if host not in allowed or origin != "http://" + host or self.headers.get("X-Manaure-Request") != "qos-v1":
+            self.send_error(403)
+            return
+        if self.path != "/api/qos" or self.headers.get_content_type() != "application/json":
+            self.send_error(404)
+            return
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 0 < size <= 16384:
+                raise ValueError("Solicitud demasiado grande o vacía.")
+            data = json.loads(self.rfile.read(size))
+            neighbors()
+            with lock:
+                adapter = dict(state["adapter"])
+                devices = list(state["devices"])
+            result = execute(data, adapter, devices)
+            code, payload = 200, {"ok": True, "result": result}
+        except urllib.error.HTTPError as exc:
+            code, payload = 502, {"ok": False, "error": f"Router respondió HTTP {exc.code}; comprueba permisos y REST."}
+        except (urllib.error.URLError, ssl.SSLError, OSError):
+            code, payload = 502, {"ok": False, "error": "No se pudo conectar por HTTPS confiable al router. Comprueba REST y certificado."}
+        except (KeyError, TypeError):
+            code, payload = 400, {"ok": False, "error": "No hay red IPv4 activa o la solicitud es inválida."}
+        except (ValueError, RuntimeError) as exc:
+            code, payload = 400, {"ok": False, "error": str(exc)}
+        except Exception:
+            code, payload = 500, {"ok": False, "error": "Error inesperado. Comprueba las colas del router antes de reintentar."}
+        body = json.dumps(payload, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
